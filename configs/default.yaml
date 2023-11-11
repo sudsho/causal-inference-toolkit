@@ -1,0 +1,53 @@
+# default config for causal-inference-toolkit experiments
+
+estimand:
+  treatment: T
+  outcome: Y
+  # explicit list of confounders; if empty the toolkit will try identification
+  # from a graph file in `dag.path`
+  confounders: []
+
+dag:
+  path: null   # path to a JSON list of {from, to} edges; null means "use confounders verbatim"
+
+estimators:
+  - regression
+  - psm
+  - ipw
+  - dr
+  - dml
+
+regression:
+  learner: linear      # "linear" or "rf"
+  n_boot: 200
+
+psm:
+  caliper: 0.2
+  n_boot: 200
+
+ipw:
+  eps: 0.001
+  stabilised: true
+  n_boot: 200
+
+dr:
+  outcome_learner: linear
+  propensity_learner: logistic
+  n_boot: 200
+
+dml:
+  cv: 5
+
+refute:
+  - placebo
+  - random_common_cause
+  - subset
+
+refute_subset:
+  fraction: 0.7
+
+sensitivity:
+  rosenbaum:
+    gamma_grid: [1.0, 1.25, 1.5, 1.75, 2.0]
+
+random_state: 0
