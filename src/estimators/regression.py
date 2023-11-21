@@ -47,10 +47,16 @@ def regression_ate(
     n = len(df)
     point = _ate_on(np.arange(n))
 
+    if n_boot <= 0:
+        return EstimateResult(estimate=point, method="regression")
+
     boot = np.empty(n_boot)
     for b in range(n_boot):
         idx = rng.integers(0, n, size=n)
         boot[b] = _ate_on(idx)
+    boot = boot[~np.isnan(boot)]
+    if len(boot) < 2:
+        return EstimateResult(estimate=point, method="regression")
     se = float(np.std(boot, ddof=1))
     lo, hi = float(np.percentile(boot, 2.5)), float(np.percentile(boot, 97.5))
 
