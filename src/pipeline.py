@@ -82,6 +82,8 @@ def run(cfg: Dict[str, Any], df: pd.DataFrame) -> Dict[str, Any]:
     for name in cfg.get("estimators", []):
         fn = _ESTIMATORS.get(name)
         if fn is None:
+            import sys as _sys
+            print(f"[pipeline] unknown estimator '{name}', skipping", file=_sys.stderr)
             continue
         kwargs: Dict[str, Any] = {"random_state": rs}
         sub = cfg.get(name, {}) or {}

@@ -35,6 +35,9 @@ def dml_ate(
     if model_t is None:
         model_t = GradientBoostingClassifier(random_state=random_state)
 
+    if not confounders:
+        raise ValueError("dml requires at least one confounder/feature column")
+
     Y = df[outcome].values
     T = df[treatment].astype(int).values
     X = df[confounders].values
