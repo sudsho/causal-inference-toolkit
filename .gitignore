@@ -17,3 +17,12 @@ data/raw/
 data/processed/
 mlruns/
 wandb/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.cover
+build/
+dist/
+*.tmp
