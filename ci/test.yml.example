@@ -1,0 +1,33 @@
+# GitHub Actions workflow.
+# Copy this to .github/workflows/test.yml once your token has the `workflow` scope.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: set up python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: lint
+        run: |
+          pip install ruff
+          ruff check src/ tests/
+      - name: run tests
+        run: pytest -q --maxfail=1 --disable-warnings
