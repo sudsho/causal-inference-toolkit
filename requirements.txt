@@ -10,4 +10,5 @@ fastapi==0.104.1
 uvicorn==0.24.0
 pydantic==1.10.13
 matplotlib==3.7.3
+pyyaml>=6.0
 pytest==7.4.3
