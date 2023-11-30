@@ -75,7 +75,51 @@ docker-compose up --build
 pytest tests/ -v
 ```
 
-`tests/test_estimators.py` checks every estimator on a synthetic DGP with a known ATE = 2.0; tolerances are loose because finite samples but they're tight enough to catch sign flips.
+`tests/test_estimators.py` checks every estimator on a synthetic DGP with a known ATE = 2.0; tolerances are loose because finite samples but they're tight enough to catch sign flips. `tests/test_iv.py` covers Wald and 2SLS in the presence of an unobserved confounder. `tests/test_dag_identify.py` exercises back-door, front-door, and IV identification on hand-built DAGs. `tests/test_sensitivity_refute.py` covers Rosenbaum bounds, E-value, and the three refuters.
+
+## Architecture
+
+```
+            +-------------+      identify       +-----------+
+   DAG -->  | identify.py |  ----------------->  | Estimand  |
+            +-------------+                      +-----+-----+
+                                                       |
+                                                       v
+            +-------------+      ATE, SE, CI     +-----------+
+  data ->   | estimators/ |  ----------------->  | Estimate  |
+            +-------------+                      +-----+-----+
+                                                       |
+                                                       v
+            +-------------+      pass / fail     +-----------+
+            |  refute.py  |  ----------------->  | Refute    |
+            +-------------+                      +-----------+
+```
+
+Run the whole pipeline from the CLI:
+
+```bash
+python -m src.run_pipeline --config configs/default.yaml --data my_data.csv
+```
+
+## Project structure
+
+```
+.
+|- src/
+|  |- dag.py             # CausalDAG (networkx wrapper)
+|  |- identify.py        # back-door / front-door / IV
+|  |- estimators/        # regression / psm / ipw / dr / dml / iv
+|  |- refute.py          # placebo / random common cause / subset
+|  |- sensitivity.py     # Rosenbaum bounds, E-value
+|  |- pipeline.py        # config-driven driver
+|  |- run_pipeline.py    # CLI entry point
+|  +- api/main.py        # FastAPI app
+|- tests/                # pytest suite
+|- examples/             # 3 example notebooks
+|- configs/              # YAML configs
+|- deploy/Dockerfile     # multi-stage prod image
++- ci/test.yml.example   # CI workflow example
+```
 
 ## References
 
