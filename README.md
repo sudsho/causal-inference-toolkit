@@ -52,8 +52,12 @@ Three notebooks under `examples/`:
 ## Setup
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate            # Linux/macOS
+# .venv\Scripts\activate.bat         # Windows
 pip install -r requirements.txt
+# editable install so `python -m src.run_pipeline` works without PYTHONPATH gymnastics:
+pip install -e .
 pytest -q
 ```
 
