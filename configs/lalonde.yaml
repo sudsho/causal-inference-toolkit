@@ -1,0 +1,60 @@
+# config slice for the lalonde / dehejia-wahba run.
+# columns: T (treat), Y (re78), confounders below.
+
+estimand:
+  treatment: T
+  outcome: Y
+  confounders:
+    - age
+    - educ
+    - black
+    - hispanic
+    - married
+    - nodegree
+    - re74
+    - re75
+
+dag:
+  path: null
+
+estimators:
+  - regression
+  - psm
+  - ipw
+  - dr
+  - dml
+
+regression:
+  learner: linear
+  n_boot: 500
+
+psm:
+  caliper: 0.1
+  n_boot: 500
+
+ipw:
+  eps: 0.001
+  stabilised: true
+  n_boot: 500
+
+dr:
+  outcome_learner: linear
+  propensity_learner: logistic
+  n_boot: 500
+
+dml:
+  cv: 5
+
+refute:
+  - placebo
+  - random_common_cause
+  - subset
+
+refute_subset:
+  fraction: 0.7
+
+sensitivity:
+  rosenbaum:
+    gamma_grid: [1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0]
+
+random_state: 17
