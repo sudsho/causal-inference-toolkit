@@ -1,8 +1,9 @@
-.PHONY: help install test lint fmt run docker-build docker-run clean
+.PHONY: help install smoke test lint fmt run docker-build docker-run clean
 
 help:
 	@echo "Targets:"
 	@echo "  install      install runtime + dev deps in current env"
+	@echo "  smoke        run the offline identify->estimate->refute smoke"
 	@echo "  test         run pytest"
 	@echo "  lint         run ruff"
 	@echo "  fmt          run ruff --fix"
@@ -14,6 +15,9 @@ help:
 install:
 	pip install -r requirements.txt
 	pip install ruff
+
+smoke:
+	python examples/smoke.py
 
 test:
 	pytest -q --maxfail=1

@@ -18,24 +18,33 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Topic :: Scientific/Engineering",
 ]
+# Core dependencies only. The whole identify -> estimate -> refute loop, the
+# CLI pipeline, and the test suite run on these alone, offline, CPU-only.
 dependencies = [
-    "dowhy==0.10.1",
-    "econml==0.14.1",
-    "networkx==3.1",
-    "scikit-learn==1.3.1",
-    "pandas==2.0.3",
-    "numpy==1.25.2",
-    "scipy==1.11.3",
-    "statsmodels==0.14.0",
-    "fastapi==0.104.1",
-    "uvicorn==0.24.0",
-    "pydantic==1.10.13",
-    "matplotlib==3.7.3",
+    "networkx>=3.0",
+    "scikit-learn>=1.3",
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "scipy>=1.10",
     "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest==7.4.3", "ruff>=0.1.6"]
+# Optional backends. Absent -> the toolkit uses its built-in numpy/sklearn
+# fallbacks (numpy OLS for 2SLS, cross-fitted DML instead of econml).
+iv = ["statsmodels>=0.14"]
+dml = ["econml>=0.14"]
+api = ["fastapi>=0.104", "uvicorn>=0.24", "pydantic>=1.10"]
+notebooks = ["matplotlib>=3.7", "jupyter"]
+full = [
+    "statsmodels>=0.14",
+    "econml>=0.14",
+    "dowhy>=0.10",
+    "fastapi>=0.104",
+    "uvicorn>=0.24",
+    "matplotlib>=3.7",
+]
+dev = ["pytest>=7.4", "ruff>=0.1.6"]
 
 [project.scripts]
 causal-pipeline = "src.run_pipeline:main"

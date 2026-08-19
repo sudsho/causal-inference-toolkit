@@ -70,11 +70,14 @@ def rosenbaum_bounds(
     for g in gamma_grid:
         p_upper = g / (1 + g)
         p_lower = 1 / (1 + g)
-        # normal approx to Binomial; adequate for n above ~30
+        # normal approx to Binomial; adequate for n above ~30.
+        # p_upper = Gamma/(1+Gamma) is the least-favourable assignment: it
+        # inflates the expected count of positives under the null, so it yields
+        # the LARGEST (most conservative) p-value. p_lower does the opposite.
         z_u = (n_pos - n * p_upper) / np.sqrt(n * p_upper * (1 - p_upper) + 1e-12)
         z_l = (n_pos - n * p_lower) / np.sqrt(n * p_lower * (1 - p_lower) + 1e-12)
-        upper_p = 1 - norm.cdf(z_l)  # most-favourable assignment
-        lower_p = 1 - norm.cdf(z_u)  # least-favourable assignment
+        upper_p = 1 - norm.cdf(z_u)  # least-favourable assignment (upper bound on p)
+        lower_p = 1 - norm.cdf(z_l)  # most-favourable assignment (lower bound on p)
         bounds.append(RosenbaumBound(gamma=g, upper_p=upper_p, lower_p=lower_p))
         if breakpoint is None and upper_p > alpha:
             breakpoint = g

@@ -28,10 +28,10 @@ def test_two_sls_recovers_under_unobserved_confounding():
 def test_ols_is_biased_in_iv_dgp():
     """Sanity: a naive OLS on this DGP must be off by a lot. Otherwise our
     test isn't actually checking IV."""
-    import statsmodels.api as sm
-
     data = iv_dgp(n=4000, ate=1.5, seed=11)
-    X = sm.add_constant(data.df["T"].values)
-    ols = sm.OLS(data.df["Y"].values, X).fit()
-    bias = abs(ols.params[1] - data.true_ate)
+    t = data.df["T"].to_numpy(dtype=float)
+    y = data.df["Y"].to_numpy(dtype=float)
+    X = np.column_stack([np.ones(len(t)), t])
+    beta, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
+    bias = abs(beta[1] - data.true_ate)
     assert bias > 0.3, f"expected OLS bias to be visible; got {bias}"
